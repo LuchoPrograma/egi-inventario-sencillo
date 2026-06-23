@@ -1,7 +1,7 @@
 package com.itu.egi.inventarioseguro.controller;
 
 import com.itu.egi.inventarioseguro.security.JwtService;
-import com.itu.egi.inventarioseguro.security.LdapAuthenticationService;
+import com.itu.egi.inventarioseguro.security.LocalAuthenticationService;
 import com.itu.egi.inventarioseguro.security.RoleMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,14 +17,14 @@ import java.util.Set;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final LdapAuthenticationService ldapAuthenticationService;
+    private final LocalAuthenticationService localAuthenticationService;
     private final RoleMapper roleMapper;
     private final JwtService jwtService;
 
-    public AuthController(LdapAuthenticationService ldapAuthenticationService,
+    public AuthController(LocalAuthenticationService localAuthenticationService,
                           RoleMapper roleMapper,
                           JwtService jwtService) {
-        this.ldapAuthenticationService = ldapAuthenticationService;
+        this.localAuthenticationService = localAuthenticationService;
         this.roleMapper = roleMapper;
         this.jwtService = jwtService;
     }
@@ -39,7 +39,7 @@ public class AuthController {
         }
 
         try {
-            Set<String> ldapGroups = ldapAuthenticationService.authenticateAndGetGroups(username, password);
+            Set<String> ldapGroups = localAuthenticationService.authenticateAndGetGroups(username, password);
             Set<String> internalRoles = roleMapper.mapGroupsToRoles(ldapGroups);
 
             String token = jwtService.generateToken(username, internalRoles);

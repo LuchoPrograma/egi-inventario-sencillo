@@ -4,7 +4,7 @@ import com.itu.egi.inventarioseguro.config.SecurityConfig;
 import com.itu.egi.inventarioseguro.security.JwtAuthenticationEntryPoint;
 import com.itu.egi.inventarioseguro.security.JwtFilter;
 import com.itu.egi.inventarioseguro.security.JwtService;
-import com.itu.egi.inventarioseguro.security.LdapAuthenticationService;
+import com.itu.egi.inventarioseguro.security.LocalAuthenticationService;
 import com.itu.egi.inventarioseguro.security.RoleMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +32,7 @@ class AuthControllerTest {
         MockMvc mockMvc;
 
         @MockBean
-        LdapAuthenticationService ldapAuthenticationService;
+        LocalAuthenticationService localAuthenticationService;
         @MockBean
         RoleMapper roleMapper;
         @MockBean
@@ -44,7 +44,7 @@ class AuthControllerTest {
 
         @Test
         void login_conAdmin_devuelveTokenYRolAdmin() throws Exception {
-                when(ldapAuthenticationService.authenticateAndGetGroups("admin", "admin123"))
+                when(localAuthenticationService.authenticateAndGetGroups("admin", "admin123"))
                                 .thenReturn(Set.of("Grupo_BD_Laboratorio_A"));
                 when(roleMapper.mapGroupsToRoles(anyCollection()))
                                 .thenReturn(Set.of("ROLE_ADMIN"));
@@ -62,7 +62,7 @@ class AuthControllerTest {
 
         @Test
         void login_conUsuarioNoAdmin_devuelveRolReadonly() throws Exception {
-                when(ldapAuthenticationService.authenticateAndGetGroups("juan", "cualquiercosa"))
+                when(localAuthenticationService.authenticateAndGetGroups("juan", "cualquiercosa"))
                                 .thenReturn(Set.of("Grupo_BD_Laboratorio_R"));
                 when(roleMapper.mapGroupsToRoles(anyCollection()))
                                 .thenReturn(Set.of("ROLE_READONLY"));
